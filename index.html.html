@@ -1,0 +1,657 @@
+import React, { useMemo, useRef, useState } from "react";
+import html2canvas from "html2canvas";
+import jsPDF from "jspdf";
+import {
+  Shield,
+  AlertTriangle,
+  CheckCircle2,
+  XCircle,
+  FileWarning,
+  GraduationCap,
+  UserCheck,
+  Laptop,
+  Lock,
+  Car,
+  ClipboardList,
+  Award,
+  RefreshCcw,
+  ArrowRight,
+  ArrowLeft,
+  Eye,
+  BadgeCheck,
+  Mail,
+  Printer,
+  Download,
+} from "lucide-react";
+
+const QUADRAAM_LOGO =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAL8AAAA7CAYAAAAqy1vIAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAQSSURBVHhe7Z1faBtVHMfPTZu03fSl0FAbI3JIKM0IxY2PPBcr6rA6MsUiMzo5V0QhBH3pQ0dEPgjZUZgRUVdEQQQZ90MUYhmFfJgDlSbWadp09klPiv+7ayfzd5vbm5ubm929b0i8ebk5ufnknuc8l7t7A4ZhGIYhhIrbt28f0+v1ol6v5+vXr+fl5WV8fX3F0NAQFhYW4vLysuDxeIhGo3F3d1f4fD7y8/NhYWEBs9ksdDodc3NzMT4+HnNzcxgZGYFarRbFYjF6vR7Ly8vY2NiInZ0dTE1NxezsLPb29mJ7exvT09OwWq0YHBzE+Pg4hoaG4vT0FFtbW0ilUti2bRt2dnZgbm4O29vb8Pv9mJ2dRW1tLYLBIEKhEObm5jA+Po6dnR2srq7C7/cjFovF0NAQ+vv7YWpqCu12G+Pj49jd3cXx8TEODw+xuLiIvb09pNNp2Gw2QqEQrK2t4fHxEcFgENvb29jf38f29jYWFhYwPj4Op9OJ1WpFKBSCw+GAr68v5HI5NBoNJiYmUFVVhaGhIVRVVSEYDGJwcBCtra24u7uDxWJBOp2G3W6H0WhESUkJg8Eg+vv74eLiAtPT07C5uQmFQiFqtRqNjY0wGo1YXV1FcXExhoaGQqfTQbPZ4OLiAhaLBf39/fjzzz9hNptRWFiIv78/5HI5g8EgNBoNtFotBgYGMDk5iWAwCFtbW3BwcID5+XnY7XY0NDSgr68PXV1dAICFhQXk83nY7XYMDAxgeHgYg8EArVYLo9EIg8GATCaDoaEh9Pf3w9PTE+rq6vD19QWn04mRkRGYmJiAt7c3crkcT09PWFlZwdbWFgKBAAwGA7RaLZRKJby8vODs7AwA0Gq1cLlc0Ol0kMlkGBwcRFtbG+7u7mA0GqGvrw9LS0twuVxQKBSQy+XQarXw8vKC0WhEOp0Gk8kE5XI5xsbG4OjoCLFYDLfbjZ2dHfT09KCpqQn5fB5WqxXlcrmQy+WQzWbR3d0Ni8UCvV4PPp8PpVIJmUwGv98Pk8kEQRCwvb2NnZ0d9Pf3Q6/Xw+v1QqFQQCQSQalUolAoYHFxEXl5eYjFYvj7+0MikYC3tzc6nQ7Dw8Ow2+0wm81QKpWQz+fR0NAAk8mEJElwu93I5/PQarVoNBr4+fmB2WzG8PAwKpUKAODt7Q2r1Qq1Wo1wOIzV1VXk83n4fD7o9XrY7XZ4PB5kMhmUSiU4HA5QKBSoVCrMzc3B5/PB4/HAYrFAr9dDq9Wi0Wjg9/sxPz8Pk8mE7u5u9PX1QafTQalUwmAwQCQSQalUom/fvjh27Bi6urrw9fWF0WhERUUFRqMR6XQaAOD29hbLy8sIBAJoNBrk83m0Wi2m02mQyWQYGBjA6OgoMpmM3t5e2Gw2mEwmfH19QafT4enpCQ6HA7VaDZXLBb/fD5/PB5fLBYVCgVQqBQD4+/uD0WhEUVERMpkM19fXkMlkGB0dxdDQEABgeXkZ8/Pz0Gq1mJ2dRU1NDcxmM2KxGDo7O9Hc3AylUolcLofLy0vMzc1BpVJBr9eD3+9HMBjE6Ogo6urq4PV6UVVVhaKiInR0dODh4QGz2Yx8Po/JyUkEg0G0Wi2Mjo5ie3sbqVQKcrkcExMT2N7eRjAYxM7ODoLBILa2tgAAS0tLWFtbw9TUFBoaGgAA6+vr8Pv9ODw8RE1NDUKhEDY3N1FZWQm9Xo/BYIBAIIBWq4Ver0d9fT2i0Sh6vR6NjY2wWCzI5XLk83l4PB5kMhn8fj+Wl5cREhKCXq8HAGxtbWF4eBjBYBAA8PX1hclkQlVVFSqVCh0dHcjn82htbYXBYESlUiEej6Ompgb19fX4+PiAQCAQZ8+e5f8D+2p0h9W6B5cAAAAASUVORK5CYII=";
+
+const styles = {
+  page: "min-h-screen bg-slate-950 p-4 md:p-8",
+  panel: "rounded-3xl border border-slate-200 bg-white shadow-sm",
+  buttonPrimary: "inline-flex items-center gap-2 rounded-2xl bg-sky-700 px-4 py-3 font-semibold text-white hover:opacity-95",
+  buttonSecondary: "inline-flex items-center gap-2 rounded-2xl border border-slate-300 px-4 py-3 font-semibold text-slate-700 hover:border-slate-500",
+};
+
+const learningModules = [
+  {
+    title: "Awareness in de praktijk",
+    icon: Eye,
+    points: [
+      "Laat geen laptop openstaan zonder toezicht.",
+      "Laat geen leerlinggegevens zichtbaar liggen.",
+      "Bewaar geen stickies met wachtwoorden in auto, tas of lade.",
+    ],
+  },
+  {
+    title: "Datalek herkennen",
+    icon: FileWarning,
+    points: [
+      "Een datalek is niet alleen een hack.",
+      "Ook verlies, verkeerde verzending of ongewenste inzage telt mee.",
+      "Twijfel is reden om te melden, niet om te wachten.",
+    ],
+  },
+  {
+    title: "Melden en handelen",
+    icon: AlertTriangle,
+    points: [
+      "Beperk direct de schade.",
+      "Leg feitelijk vast wat gebeurde.",
+      "Quadraam: AFAS > tegel ‘lek melden’ of contact met FG.",
+    ],
+  },
+  {
+    title: "DPO-verdieping",
+    icon: GraduationCap,
+    points: [
+      "Herken risico’s in processen, systemen en gedrag.",
+      "Weet wanneer DPIA of verwerkersovereenkomst nodig is.",
+      "Bewak opvolging en dossiervorming.",
+    ],
+  },
+];
+
+const decisionTiles = [
+  {
+    title: "Wanneer is een DPIA nodig of verstandig?",
+    tone: "amber",
+    items: [
+      "Bij nieuwe systemen of apps met persoonsgegevens van leerlingen of medewerkers.",
+      "Bij koppeling van meerdere databronnen, dashboards of profilering.",
+      "Bij verwerking van gevoelige of bijzondere persoonsgegevens.",
+      "Bij grootschalige verwerking of structurele monitoring.",
+      "Bij twijfel: eerst risico’s verkennen en DPO of FG betrekken.",
+    ],
+  },
+  {
+    title: "Wanneer is een verwerkersovereenkomst nodig?",
+    tone: "emerald",
+    items: [
+      "Als een leverancier persoonsgegevens namens Quadraam verwerkt.",
+      "Als een app, platform of dienst gegevens opslaat, analyseert of beheert voor de school.",
+      "Als de leverancier geen eigen doel bepaalt, maar werkt in opdracht van de school.",
+      "Een offerte of privacyverklaring alleen is niet genoeg.",
+      "Eerst rol bepalen. Daarna afspraken juridisch vastleggen.",
+    ],
+  },
+  {
+    title: "Wat doet een DPO direct bij twijfel?",
+    tone: "slate",
+    items: [
+      "Beperk direct de schade of blootstelling.",
+      "Leg eerste feiten vast: wat, wanneer, wie, welke gegevens, welke actie al gedaan is.",
+      "Start de interne meldroute via AFAS of neem contact op met FG.",
+      "Wacht niet tot alle details compleet zijn.",
+      "Bewaak opvolging, communicatie en dossiervorming.",
+    ],
+  },
+];
+
+const scenarios = [
+  {
+    id: 1,
+    level: "awareness",
+    icon: "💻",
+    title: "Open laptop in de teamkamer",
+    situation: "Je ziet in de pauze een open laptop van een collega. Het scherm toont leerlinginformatie. Er is niemand bij.",
+    insight: "Eerst schade beperken. Daarna kort en feitelijk melden via de juiste route.",
+    options: [
+      { text: "Ik laat het staan. Het is niet mijn laptop.", correct: false, feedback: "Niet goed. De gegevens zijn zichtbaar voor onbevoegden." },
+      { text: "Ik vergrendel het scherm of klap de laptop dicht en meld het bij de collega en zo nodig bij DPO of FG.", correct: true, feedback: "Goed. Je beperkt direct het risico en zet de juiste vervolgactie in." },
+      { text: "Ik maak een foto en stuur die in de groepsapp.", correct: false, feedback: "Niet goed. Je vergroot dan juist het risico." },
+    ],
+  },
+  {
+    id: 2,
+    level: "awareness",
+    icon: "🚗",
+    title: "Stickie in de auto",
+    situation: "Een collega bewaart een stickie met inloggegevens in de auto, omdat dat handig is.",
+    insight: "Veilig gedrag is een gezamenlijke verantwoordelijkheid.",
+    options: [
+      { text: "Prima. De auto zit op slot.", correct: false, feedback: "Niet goed. Een auto is geen veilige opslagplaats voor inloggegevens." },
+      { text: "Ik wijs op het risico en vraag om de gegevens direct veilig op te bergen of te verwijderen.", correct: true, feedback: "Goed. Je spreekt aan op gedrag en helpt direct risico te verkleinen." },
+      { text: "Ik negeer het. Het is haar eigen verantwoordelijkheid.", correct: false, feedback: "Niet goed. Awareness werkt alleen als collega’s elkaar aanspreken." },
+    ],
+  },
+  {
+    id: 3,
+    level: "awareness",
+    icon: "📄",
+    title: "Papieren op bureau",
+    situation: "Na schooltijd liggen leerlinglijsten met naam en ondersteuning op een bureau in een lokaal waar ook anderen komen.",
+    insight: "Papier is net zo privacygevoelig als digitale informatie.",
+    options: [
+      { text: "Ik leg ze veilig weg en geef het door aan de eigenaar of leidinggevende/DPO.", correct: true, feedback: "Goed. Je voorkomt verdere inzage en zorgt dat de situatie bekend wordt." },
+      { text: "Ik laat het liggen. Morgen is de eigenaar er wel weer.", correct: false, feedback: "Niet goed. Onbevoegden kunnen de informatie zien." },
+      { text: "Ik neem de papieren mee naar huis zodat ze veilig zijn.", correct: false, feedback: "Niet goed. Je verplaatst persoonsgegevens zonder noodzaak." },
+    ],
+  },
+  {
+    id: 4,
+    level: "both",
+    icon: "✉️",
+    title: "Mail naar verkeerde ontvanger",
+    situation: "Een docent mailt per ongeluk informatie over een leerling naar een externe ontvanger. De docent twijfelt of dit echt een lek is.",
+    insight: "Twijfel? Meld. Beoordeling volgt daarna.",
+    options: [
+      { text: "Alleen melden als de ontvanger kwaad wil.", correct: false, feedback: "Niet goed. Ook een vergissing kan een datalek zijn." },
+      { text: "Direct melding doen, schade beperken en vastleggen wat is gebeurd en wat al is gedaan.", correct: true, feedback: "Goed. Twijfel is juist reden om snel te melden." },
+      { text: "Eerst een week afwachten of er klachten komen.", correct: false, feedback: "Niet goed. Uitstel vergroot risico." },
+    ],
+  },
+  {
+    id: 5,
+    level: "dpo",
+    icon: "🧭",
+    title: "DPIA of niet?",
+    situation: "De school wil een nieuw systeem invoeren dat gedrag, absentie en welzijnssignalen van leerlingen combineert in dashboards.",
+    insight: "Nieuwe systemen met gevoelige of gecombineerde gegevens vragen extra beoordeling.",
+    options: [
+      { text: "Geen DPIA nodig. Het is alleen onderwijsinformatie.", correct: false, feedback: "Niet goed. Dit kan juist een hoog privacyrisico geven." },
+      { text: "Eerst risico’s verkennen en nagaan of een DPIA nodig is. Daarbij kijk ik naar aard, omvang, koppeling en impact.", correct: true, feedback: "Goed. Dit is precies de juiste DPO-reflex." },
+      { text: "Alleen een verwerkersovereenkomst is genoeg.", correct: false, feedback: "Niet goed. Dat vervangt een DPIA niet." },
+    ],
+  },
+  {
+    id: 6,
+    level: "dpo",
+    icon: "📝",
+    title: "Verwerkersovereenkomst",
+    situation: "Een externe app-leverancier slaat gegevens van leerlingen op en verwerkt die namens de school.",
+    insight: "Rollen, afspraken en vastlegging moeten vooraf kloppen.",
+    options: [
+      { text: "Dan moet duidelijk zijn welke rol de leverancier heeft en of een verwerkersovereenkomst nodig is.", correct: true, feedback: "Goed. Eerst rol bepalen. Daarna de juiste afspraken vastleggen." },
+      { text: "Dat hoeft niet. Een offerte is voldoende.", correct: false, feedback: "Niet goed. Privacyafspraken leg je niet afdoende vast in alleen een offerte." },
+      { text: "Alleen nodig als de leverancier in het buitenland zit.", correct: false, feedback: "Niet goed. De verwerkingsrol is leidend." },
+    ],
+  },
+  {
+    id: 7,
+    level: "dpo",
+    icon: "⚠️",
+    title: "DPO bij twijfel",
+    situation: "Je bent DPO’er en een collega belt: er heeft mogelijk iemand ongeoorloofd inzage gehad in leerlinginformatie. De feiten zijn nog niet compleet.",
+    insight: "Bij twijfel moet een DPO snel begrenzen, vastleggen en de juiste route activeren.",
+    options: [
+      { text: "Eerst alles zelf volledig uitzoeken. Nog niets melden.", correct: false, feedback: "Niet goed. Bij twijfel moet je niet wachten tot alles compleet is." },
+      { text: "Direct risico beperken, eerste feiten noteren, interne meldroute starten en FG informeren volgens procedure.", correct: true, feedback: "Goed. Dit is het juiste eerste handelen." },
+      { text: "Alleen de leidinggevende informeren en verder niets vastleggen.", correct: false, feedback: "Niet goed. Feitenvastlegging en juiste melding zijn cruciaal." },
+    ],
+  },
+  {
+    id: 8,
+    level: "awareness",
+    icon: "🖨️",
+    title: "Printer in de gang",
+    situation: "Bij de printer in de gang ligt een uitdraai met namen, geboortedata en ondersteuningsinformatie van leerlingen.",
+    insight: "Rondslingerende prints zijn een reëel privacyrisico binnen scholen.",
+    options: [
+      { text: "Ik neem de print mee, leg hem veilig weg en meld het aan de eigenaar of DPO.", correct: true, feedback: "Goed. Je voorkomt verdere inzage en meldt het netjes terug." },
+      { text: "Ik laat de print liggen. De eigenaar haalt hem straks wel op.", correct: false, feedback: "Niet goed. De informatie ligt zichtbaar voor onbevoegden." },
+      { text: "Ik gooi het papier direct weg zonder iets te melden.", correct: false, feedback: "Niet goed. De situatie moet ook bekend worden." },
+    ],
+  },
+  {
+    id: 9,
+    level: "dpo",
+    icon: "☁️",
+    title: "Cloudtool met AI-functie",
+    situation: "Een team wil snel een nieuwe cloudtool inzetten met AI-samenvattingen van leerlingnotities en voortgangsgesprekken.",
+    insight: "Nieuwe AI-tools vragen vooraf om scherpe privacy- en leveranciersbeoordeling.",
+    options: [
+      { text: "Meteen starten. Later zien we wel of afspraken nodig zijn.", correct: false, feedback: "Niet goed. Eerst moet duidelijk zijn wat de tool verwerkt en onder welke voorwaarden." },
+      { text: "Eerst doel, gegevenssoorten, leveranciersrol, risico’s, DPIA-noodzaak en contractuele afspraken beoordelen.", correct: true, feedback: "Goed. Dit is precies hoe een DPO naar nieuwe tools moet kijken." },
+      { text: "Alleen akkoord vragen aan de teamleider is genoeg.", correct: false, feedback: "Niet goed. Toestemming vervangt privacybeoordeling niet." },
+    ],
+  },
+  {
+    id: 10,
+    level: "both",
+    icon: "📲",
+    title: "Verloren telefoon met schoolmail",
+    situation: "Een medewerker raakt een privételefoon kwijt waarop schoolmail en leerlinginformatie toegankelijk waren.",
+    insight: "Verlies van een device met toegang tot persoonsgegevens vraagt directe beheersmaatregelen.",
+    options: [
+      { text: "Alleen hopen dat de telefoon weer opduikt.", correct: false, feedback: "Niet goed. Je moet direct handelen en melden." },
+      { text: "Direct toegang blokkeren, wachtwoorden wijzigen, eerste feiten vastleggen en de interne meldroute starten.", correct: true, feedback: "Goed. Dit beperkt schade en activeert de juiste opvolging." },
+      { text: "Pas melden als zeker is dat iemand erin heeft gekeken.", correct: false, feedback: "Niet goed. Ook verlies met mogelijke toegang is al reden tot actie." },
+    ],
+  },
+];
+
+function Badge({ children, tone = "default" }) {
+  const classes = {
+    default: "border-slate-200 bg-slate-100 text-slate-700",
+    ok: "border-emerald-200 bg-emerald-50 text-emerald-800",
+    warn: "border-amber-200 bg-amber-50 text-amber-800",
+  };
+  return <span className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${classes[tone]}`}>{children}</span>;
+}
+
+function SectionCard({ title, icon: Icon, right, children }) {
+  return (
+    <div className={styles.panel}>
+      <div className="flex items-start justify-between gap-4 border-b border-slate-100 p-6">
+        <div className="flex items-center gap-3">
+          <div className="rounded-2xl bg-slate-100 p-3">
+            <Icon className="h-5 w-5 text-slate-800" />
+          </div>
+          <h2 className="text-xl font-bold text-slate-900">{title}</h2>
+        </div>
+        {right}
+      </div>
+      <div className="p-6">{children}</div>
+    </div>
+  );
+}
+
+function RuleTile({ title, text, icon: Icon }) {
+  return (
+    <div className="rounded-2xl border border-slate-200 p-4">
+      <div className="mb-2 flex items-center gap-2 font-bold text-slate-900">
+        <Icon className="h-4 w-4" /> {title}
+      </div>
+      <p className="text-sm text-slate-600">{text}</p>
+    </div>
+  );
+}
+
+function InfoTile({ title, items, tone = "slate" }) {
+  const toneClass = {
+    slate: "border-slate-200 bg-slate-50",
+    amber: "border-amber-200 bg-amber-50",
+    emerald: "border-emerald-200 bg-emerald-50",
+  };
+  return (
+    <div className={`rounded-3xl border p-5 ${toneClass[tone]}`}>
+      <h3 className="mb-3 text-lg font-bold text-slate-900">{title}</h3>
+      <div className="space-y-2">
+        {items.map((item, index) => (
+          <div key={index} className="flex gap-2 text-sm text-slate-700">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-slate-700" />
+            <span>{item}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function IllustrationPanel({ type }) {
+  const panels = {
+    laptop: { icon: Laptop, title: "Scherm vergrendelen", text: "Loop je weg? Vergrendel direct je scherm of klap je laptop dicht." },
+    bureau: { icon: ClipboardList, title: "Clean desk", text: "Laat geen dossiers, lijsten of notities met persoonsgegevens zichtbaar liggen." },
+    auto: { icon: Car, title: "Geen gegevens in auto", text: "Laat geen stickies, USB-sticks of papieren met gegevens achter in auto of tas." },
+    melden: { icon: FileWarning, title: "Meldroute", text: "Quadraam: AFAS > tegel ‘lek melden’ of contact met FG." },
+  };
+  const panel = panels[type];
+  const Icon = panel.icon;
+  return (
+    <div className="rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-5">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-700 text-white">
+        <Icon className="h-6 w-6" />
+      </div>
+      <h3 className="mb-2 text-base font-bold text-slate-900">{panel.title}</h3>
+      <p className="text-sm text-slate-600">{panel.text}</p>
+    </div>
+  );
+}
+
+export default function DPOAwarenessAcademy() {
+  const certificateRef = useRef(null);
+  const [screen, setScreen] = useState("home");
+  const [name, setName] = useState("");
+  const [org, setOrg] = useState("Quadraam");
+  const [track, setTrack] = useState("all");
+  const [scenarioIndex, setScenarioIndex] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [showFeedback, setShowFeedback] = useState(false);
+
+  const visibleScenarios = useMemo(() => {
+    if (track === "awareness") return scenarios.filter((s) => s.level === "awareness" || s.level === "both");
+    if (track === "dpo") return scenarios.filter((s) => s.level === "dpo" || s.level === "both");
+    return scenarios;
+  }, [track]);
+
+  const currentScenario = visibleScenarios[scenarioIndex];
+  const total = visibleScenarios.length;
+  const answeredCount = visibleScenarios.filter((s) => answers[s.id]).length;
+  const score = visibleScenarios.reduce((sum, s) => sum + (answers[s.id]?.correct ? 1 : 0), 0);
+  const passed = total > 0 && score / total >= 0.75;
+  const today = new Date().toLocaleDateString("nl-NL", { day: "2-digit", month: "2-digit", year: "numeric" });
+
+  const chooseOption = (option) => {
+    if (!currentScenario || showFeedback) return;
+    setAnswers((prev) => ({ ...prev, [currentScenario.id]: option }));
+    setShowFeedback(true);
+  };
+
+  const nextStep = () => {
+    if (scenarioIndex < total - 1) {
+      setScenarioIndex((prev) => prev + 1);
+      setShowFeedback(false);
+      return;
+    }
+    setScreen("result");
+  };
+
+  const previousStep = () => {
+    if (scenarioIndex === 0) return;
+    setScenarioIndex((prev) => prev - 1);
+    setShowFeedback(Boolean(answers[visibleScenarios[scenarioIndex - 1]?.id]));
+  };
+
+  const restart = () => {
+    setScenarioIndex(0);
+    setAnswers({});
+    setShowFeedback(false);
+    setScreen("home");
+  };
+
+  const exportCertificatePdf = async () => {
+    if (!certificateRef.current) return;
+    const canvas = await html2canvas(certificateRef.current, { scale: 2, backgroundColor: "#ffffff" });
+    const imgData = canvas.toDataURL("image/png");
+    const pdf = new jsPDF("p", "mm", "a4");
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const margin = 10;
+    const renderWidth = pageWidth - margin * 2;
+    const renderHeight = (canvas.height * renderWidth) / canvas.width;
+    pdf.addImage(imgData, "PNG", margin, margin, renderWidth, Math.min(renderHeight, pageHeight - margin * 2));
+    const safeName = (name || "deelnemer").replace(/[^a-z0-9]/gi, "_").toLowerCase();
+    pdf.save(`quadraam_certificaat_${safeName}.pdf`);
+  };
+
+  const mailResult = () => {
+    const subject = encodeURIComponent(`Resultaat DPO Awareness Academy - ${name || "deelnemer"}`);
+    const body = encodeURIComponent(
+      `Naam: ${name || "Naam deelnemer"}\nOrganisatie: ${org}\nLeerroute: ${track === "all" ? "Compleet" : track === "awareness" ? "Awareness" : "DPO"}\nScore: ${score}/${total}\nStatus: ${passed ? "Behaald" : "Nog niet behaald"}\nDatum: ${today}\n\nVerstuurd vanuit de Quadraam DPO Awareness Academy.`
+    );
+    window.location.href = `mailto:?subject=${subject}&body=${body}`;
+  };
+
+  return (
+    <div className={styles.page}>
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-6 rounded-[2rem] bg-gradient-to-r from-orange-500 via-orange-500 to-amber-500 p-6 text-white shadow-2xl md:p-8">
+          <div className="grid gap-6 md:grid-cols-[1.6fr_1fr] md:items-center">
+            <div>
+              <div className="mb-4 flex flex-wrap items-center gap-3">
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm">
+                  <Shield className="h-4 w-4" /> DPO Awareness Academy
+                </div>
+                <div className="rounded-2xl bg-white px-3 py-2 shadow-sm">
+                  <img src={QUADRAAM_LOGO} alt="Quadraam logo" className="h-12 w-auto rounded-lg" />
+                </div>
+              </div>
+              <h1 className="text-3xl font-black tracking-tight md:text-5xl">Privacy, awareness en veilig handelen op school</h1>
+              <p className="mt-4 max-w-3xl text-sm text-orange-50 md:text-base">
+                Praktische scholingsapp voor Quadraam-medewerkers, bestaande DPO’ers en nieuwe DPO’ers. Gericht op herkennen, handelen, melden en borgen.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                <Badge>Quadraam</Badge>
+                <Badge>Volwassen doelgroep</Badge>
+                <Badge>Praktijkcasussen</Badge>
+                <Badge>Certificaat</Badge>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <IllustrationPanel type="laptop" />
+              <IllustrationPanel type="bureau" />
+              <IllustrationPanel type="auto" />
+              <IllustrationPanel type="melden" />
+            </div>
+          </div>
+        </div>
+
+        {screen === "home" && (
+          <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+            <SectionCard title="Start hier" icon={UserCheck}>
+              <div className="grid gap-5">
+                <div className="grid gap-2">
+                  <label className="text-sm font-semibold text-slate-700">Naam deelnemer</label>
+                  <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Bijvoorbeeld: René Jansen" className="rounded-2xl border border-slate-300 px-4 py-3 outline-none focus:border-slate-900" />
+                </div>
+                <div className="grid gap-2">
+                  <label className="text-sm font-semibold text-slate-700">Organisatie</label>
+                  <input value={org} onChange={(e) => setOrg(e.target.value)} className="rounded-2xl border border-slate-300 px-4 py-3 outline-none focus:border-slate-900" />
+                </div>
+                <div className="grid gap-3">
+                  <label className="text-sm font-semibold text-slate-700">Kies je leerroute</label>
+                  <div className="grid gap-3 md:grid-cols-3">
+                    {[
+                      { id: "awareness", title: "Awareness", subtitle: "Voor alle Quadraam-collega’s.", icon: Eye },
+                      { id: "dpo", title: "DPO", subtitle: "Voor verdieping en bijscholing.", icon: GraduationCap },
+                      { id: "all", title: "Compleet", subtitle: "Awareness én DPO samen.", icon: Shield },
+                    ].map((item) => {
+                      const Icon = item.icon;
+                      const active = track === item.id;
+                      return (
+                        <button key={item.id} onClick={() => setTrack(item.id)} className={`rounded-2xl border p-4 text-left transition ${active ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-900 hover:border-slate-500"}`}>
+                          <div className="mb-2 flex items-center gap-2 font-bold"><Icon className="h-4 w-4" /> {item.title}</div>
+                          <p className="text-sm opacity-90">{item.subtitle}</p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5">
+                  <h3 className="mb-3 text-lg font-bold text-slate-900">Wat je in deze app leert</h3>
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {learningModules.map((module, index) => {
+                      const Icon = module.icon;
+                      return (
+                        <div key={index} className="rounded-2xl border border-slate-200 bg-white p-4">
+                          <div className="mb-2 flex items-center gap-2 font-bold text-slate-900"><Icon className="h-4 w-4" /> {module.title}</div>
+                          <div className="space-y-2">
+                            {module.points.map((point, idx) => (
+                              <div key={idx} className="flex gap-2 text-sm text-slate-700">
+                                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                                <span>{point}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div>
+                  <button
+                    onClick={() => {
+                      setScenarioIndex(0);
+                      setAnswers({});
+                      setShowFeedback(false);
+                      setScreen("learn");
+                    }}
+                    className={styles.buttonPrimary}
+                  >
+                    Start de training <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </SectionCard>
+
+            <SectionCard title="Kernregels en beslisregels" icon={Lock}>
+              <div className="grid gap-4">
+                <RuleTile icon={Lock} title="Scherm op slot" text="Loop je weg? Vergrendel direct je scherm of sluit je laptop." />
+                <RuleTile icon={ClipboardList} title="Clean desk" text="Laat geen dossiers, lijsten of notities met persoonsgegevens zichtbaar liggen." />
+                <RuleTile icon={Car} title="Geen gegevens in auto" text="Laat geen stickies, papieren of gegevensdragers in de auto achter." />
+                <RuleTile icon={FileWarning} title="Melden" text="Zie je risico of twijfel je? Meld het intern volgens de afgesproken route." />
+                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                  <strong>Interne route Quadraam:</strong> eerst naar <strong>AFAS</strong>, daarna naar de tegel <strong>‘lek melden’</strong> of direct contact met de <strong>FG</strong>. Beschrijf wat er is gebeurd, welke gegevens betrokken zijn en welke eerste actie al is ondernomen.
+                </div>
+                {decisionTiles.map((tile, index) => (
+                  <InfoTile key={index} title={tile.title} items={tile.items} tone={tile.tone} />
+                ))}
+              </div>
+            </SectionCard>
+          </div>
+        )}
+
+        {screen === "learn" && currentScenario && (
+          <div className="grid gap-6 lg:grid-cols-[0.78fr_1.22fr]">
+            <SectionCard title="Overzicht" icon={Shield} right={<Badge>{scenarioIndex + 1} / {total}</Badge>}>
+              <div className="space-y-5">
+                <div>
+                  <div className="mb-2 flex items-center justify-between text-sm text-slate-600">
+                    <span>Voortgang</span>
+                    <span>{Math.round((answeredCount / total) * 100)}%</span>
+                  </div>
+                  <div className="h-3 rounded-full bg-slate-200">
+                    <div className="h-3 rounded-full bg-sky-700 transition-all" style={{ width: `${(answeredCount / total) * 100}%` }} />
+                  </div>
+                </div>
+                <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5">
+                  <div className="mb-3 text-5xl">{currentScenario.icon}</div>
+                  <h3 className="text-xl font-bold text-slate-900">{currentScenario.title}</h3>
+                  <p className="mt-3 text-sm leading-6 text-slate-700">{currentScenario.situation}</p>
+                </div>
+                <div className="rounded-3xl border border-slate-200 bg-white p-5">
+                  <h4 className="mb-2 font-bold text-slate-900">Denkregel</h4>
+                  <p className="text-sm text-slate-600">Beperk eerst het risico. Meld daarna via de juiste route. Leg feitelijk vast wat je zag en deed.</p>
+                </div>
+              </div>
+            </SectionCard>
+
+            <SectionCard title="Wat doe jij?" icon={BadgeCheck}>
+              <div className="grid gap-4">
+                {currentScenario.options.map((option, index) => {
+                  const selected = answers[currentScenario.id]?.text === option.text;
+                  const tone = selected ? (option.correct ? "border-emerald-300 bg-emerald-50" : "border-rose-300 bg-rose-50") : "border-slate-300 bg-white hover:border-slate-900";
+                  return (
+                    <button key={index} onClick={() => chooseOption(option)} className={`rounded-2xl border p-4 text-left transition ${tone} ${showFeedback ? "cursor-default" : "cursor-pointer"}`}>
+                      <div className="flex items-start gap-3">
+                        <div className="mt-1">
+                          {selected ? option.correct ? <CheckCircle2 className="h-5 w-5 text-emerald-600" /> : <XCircle className="h-5 w-5 text-rose-600" /> : <ArrowRight className="h-5 w-5 text-slate-400" />}
+                        </div>
+                        <div>
+                          <div className="font-semibold text-slate-900">{option.text}</div>
+                          {selected && showFeedback && <p className="mt-2 text-sm text-slate-700">{option.feedback}</p>}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+                {showFeedback && answers[currentScenario.id] && (
+                  <div className={`rounded-2xl border p-4 ${answers[currentScenario.id].correct ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-800"}`}>
+                    <div className="mb-2 flex items-center gap-2 font-bold">
+                      {answers[currentScenario.id].correct ? <CheckCircle2 className="h-5 w-5" /> : <AlertTriangle className="h-5 w-5" />} Inzicht
+                    </div>
+                    <p className="text-sm">{currentScenario.insight}</p>
+                  </div>
+                )}
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <button onClick={previousStep} className={styles.buttonSecondary}><ArrowLeft className="h-4 w-4" /> Vorige</button>
+                  <button onClick={nextStep} disabled={!showFeedback} className={`${showFeedback ? styles.buttonPrimary : "inline-flex items-center gap-2 rounded-2xl bg-slate-200 px-4 py-3 font-semibold text-slate-400"}`}>
+                    {scenarioIndex === total - 1 ? "Naar resultaat" : "Volgende"} <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </SectionCard>
+          </div>
+        )}
+
+        {screen === "result" && (
+          <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
+            <SectionCard title="Resultaat" icon={Award} right={<Badge tone={passed ? "ok" : "warn"}>{passed ? "Behaald" : "Nog niet behaald"}</Badge>}>
+              <div className="space-y-5">
+                <div className="rounded-3xl border border-slate-200 bg-slate-50 p-6">
+                  <div className="mb-2 text-sm font-semibold text-slate-500">Samenvatting</div>
+                  <h3 className="text-2xl font-black text-slate-900">{score} van {total} goed</h3>
+                  <p className="mt-3 text-sm text-slate-700">
+                    {passed
+                      ? "Je laat zien dat je bewust kunt handelen bij privacy- en veiligheidsrisico’s in de schoolpraktijk."
+                      : "Je bent op weg, maar enkele kernsituaties vragen nog aandacht. Herhaal de training en versterk je handelingsroutine."}
+                  </p>
+                </div>
+                <div className="grid gap-3">
+                  {visibleScenarios.map((scenario) => (
+                    <div key={scenario.id} className="rounded-2xl border border-slate-200 p-4">
+                      <div className="mb-2 flex items-center justify-between gap-3">
+                        <div className="font-bold text-slate-900">{scenario.title}</div>
+                        <Badge tone={answers[scenario.id]?.correct ? "ok" : "warn"}>{answers[scenario.id]?.correct ? "Goed" : "Nog oefenen"}</Badge>
+                      </div>
+                      <p className="text-sm text-slate-600">{scenario.insight}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  <button onClick={() => { setScenarioIndex(0); setAnswers({}); setShowFeedback(false); setScreen("learn"); }} className={styles.buttonSecondary}>
+                    <RefreshCcw className="h-4 w-4" /> Opnieuw oefenen
+                  </button>
+                </div>
+              </div>
+            </SectionCard>
+
+            <SectionCard title="Certificaat" icon={Award}>
+              <div ref={certificateRef} className="rounded-[2rem] border-4 border-slate-900 bg-white p-8 shadow-sm">
+                <div className="mb-6 flex items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">Certificaat van deelname</div>
+                    <h3 className="mt-2 text-3xl font-black text-slate-900">Privacy & Awareness op school</h3>
+                    <p className="mt-2 text-sm text-slate-600">Quadraam DPO Awareness Academy</p>
+                  </div>
+                  <img src={QUADRAAM_LOGO} alt="Quadraam logo" className="h-16 w-auto" />
+                </div>
+                <p className="text-sm text-slate-700">Deze verklaring bevestigt dat onderstaande deelnemer de interactieve scholing heeft afgerond.</p>
+                <div className="mt-8 grid gap-6 md:grid-cols-2">
+                  <div className="rounded-3xl bg-slate-50 p-5"><div className="text-xs font-bold uppercase tracking-wide text-slate-500">Naam</div><div className="mt-2 text-xl font-bold text-slate-900">{name || "Naam deelnemer"}</div></div>
+                  <div className="rounded-3xl bg-slate-50 p-5"><div className="text-xs font-bold uppercase tracking-wide text-slate-500">Organisatie</div><div className="mt-2 text-xl font-bold text-slate-900">{org}</div></div>
+                  <div className="rounded-3xl bg-slate-50 p-5"><div className="text-xs font-bold uppercase tracking-wide text-slate-500">Leerroute</div><div className="mt-2 text-xl font-bold text-slate-900">{track === "all" ? "Compleet" : track === "awareness" ? "Awareness" : "DPO"}</div></div>
+                  <div className="rounded-3xl bg-slate-50 p-5"><div className="text-xs font-bold uppercase tracking-wide text-slate-500">Datum</div><div className="mt-2 text-xl font-bold text-slate-900">{today}</div></div>
+                </div>
+                <div className="mt-8 rounded-3xl border border-slate-200 p-5">
+                  <div className="mb-2 flex items-center justify-between gap-3">
+                    <div className="font-bold text-slate-900">Uitkomst</div>
+                    <Badge tone={passed ? "ok" : "warn"}>{passed ? "Voldoende" : "Herkansing nodig"}</Badge>
+                  </div>
+                  <p className="text-sm text-slate-700">Score: <strong>{score}/{total}</strong>. Minimumeis voor certificering in deze app: <strong>75%</strong>.</p>
+                </div>
+                <div className="mt-10 flex items-end justify-between gap-6">
+                  <div>
+                    <div className="text-sm font-bold text-slate-900">Namens privacy en informatiebeveiliging</div>
+                    <div className="mt-10 h-px w-48 bg-slate-400" />
+                    <div className="mt-2 text-sm text-slate-600">Handtekening / paraaf</div>
+                  </div>
+                  <div className="rounded-2xl border border-slate-300 px-4 py-3 text-sm text-slate-600">Afdrukken of exporteren als PDF is mogelijk.</div>
+                </div>
+              </div>
+
+              <div className="mt-5 flex flex-wrap gap-3">
+                <button onClick={exportCertificatePdf} className={styles.buttonSecondary}><Download className="h-4 w-4" /> Exporteer als PDF</button>
+                <button onClick={mailResult} className={styles.buttonSecondary}><Mail className="h-4 w-4" /> Mail resultaat</button>
+                <button onClick={() => window.print()} className={styles.buttonSecondary}><Printer className="h-4 w-4" /> Certificaat afdrukken</button>
+                <button onClick={restart} className={styles.buttonPrimary}>Nieuwe deelnemer</button>
+              </div>
+            </SectionCard>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
